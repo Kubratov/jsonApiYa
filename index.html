@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Добавление объявления — Yandex Realty</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+
+<h1>Форма объявления — продажа квартиры</h1>
+<button id="toggle-dark">🌙 Ночной режим</button>
+
+<div style="text-align: center; margin-top: 50px; margin-bottom: 20px;">
+    <button id="add-form">Добавить</button>
+    <button id="update-form">Редактировать</button>
+</div>
+
+<div>
+    <textarea id="url-output" style="height: 33px;" readonly></textarea>
+</div>
+
+<div>
+    <textarea id="json-output" readonly></textarea>
+</div>
+
+<div id="submit-button" style="text-align: left; margin-top: 20px; margin-bottom: 20px;">
+    <button id="send" type="button">Отправить запрос</button>
+</div>
+
+<div id="form-submit-button" style="text-align: left; margin-top: 20px; margin-bottom: 20px;">
+    <button id="submit" type="submit" form="offer-form">Отправить запрос</button>
+</div>
+
+<div id="offer-list-select" style="margin-top: 40px;">
+    <label for="offer-list">Предложения</label>
+    <select id="offer-list" name="offer-list"></select>
+</div>
+
+<div id="open-offer-button" style="text-align: center; margin-top: 20px; margin-bottom: 20px;">
+    <button type="button" id="open-offer">Открыть</button>
+    <button type="button" id="delete-offer">Удалить</button>
+</div>
+
+<div id="fill-random-div" style="text-align: right; margin-top: 50px; margin-bottom: 0px;">
+    <button type="button" id="fill-random">Заполнить случайными данными</button>
+</div>
+
+<form id="offer-form">
+    <div id="general-info-section">
+        <div id="internal-div">
+            <label for="internal-id">Internal ID</label>
+            <input type="text" id="internal-id" name="internalId" required disabled/>
+        </div>
+
+        <div>
+            <label for="type">Тип сделки <span class="required">*</span></label>
+            <select id="type" name="type" required>
+                <option value="продажа">Продажа</option>
+                <option value="аренда">Аренда</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="property-type">Тип недвижимости <span class="required">*</span></label>
+            <select id="property-type" name="propertyType" required>
+                <option value="жилая">Жилая</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="category">Категория <span class="required">*</span></label>
+            <select id="category" name="category" required>
+                <option value="квартира">Квартира</option>
+                <option value="комната">Комната</option>
+                <option value="дом">Дом</option>
+                <option value="дача">Дача</option>
+                <option value="коттедж">Коттедж</option>
+                <option value="дом с участком">Дом с участком</option>
+                <option value="участок">Участок</option>
+                <option value="часть дома">Часть дома</option>
+                <option value="таунхаус">Таунхаус</option>
+                <option value="дуплекс">Дуплекс</option>
+                <option value="гараж">Гараж</option>
+            </select>
+        </div>
+
+        <div class="garage">
+            <label for="garage-type">Категория гаража <span class="required">*</span></label>
+            <select id="garage-type" name="garage-type" required>
+                <option value="гараж">Гараж</option>
+                <option value="машиноместо">Машиноместо</option>
+                <option value="бокс">Бокс</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="lot-number">Номер лота</label>
+            <input type="text" id="lot-number" name="lot-number"/>
+        </div>
+
+        <div>
+            <label for="cadastral-number">Кадастровый номер объекта недвижимости</label>
+            <input type="text" id="cadastral-number" name="cadastral-number"/>
+        </div>
+
+        <div>
+            <label for="url">URL страницы с объявлением</label>
+            <input class="url" type="text" id="url" name="url"/>
+        </div>
+
+        <div>
+            <label for="creation-date">Дата создания объявления</label>
+            <input type="datetime-local" id="creation-date" name="creationDate"/>
+        </div>
+    </div>
+
+    <div id="location-section">
+        <h2>Локация</h2>
+        <div>
+            <label for="country">Страна <span class="required">*</span></label>
+            <select id="country" name="country" required disabled>
+                <option value="Россия">Россия</option>
+            </select>
+        </div>
+        <div>
+            <label for="region">Регион <span class="required">*</span></label>
+            <select id="region" name="region" required>
+                <option value="Алтайский край">Алтайский край</option>
+                <option value="Амурская область">Амурская область</option>
+                <option value="Архангельская область">Архангельская область</option>
+                <option value="Астраханская область">Астраханская область</option>
+                <option value="Белгородская область">Белгородская область</option>
+                <option value="Брянская область">Брянская область</option>
+                <option value="Владимирская область">Владимирская область</option>
+                <option value="Волгоградская область">Волгоградская область</option>
+                <option value="Вологодская область">Вологодская область</option>
+                <option value="Воронежская область">Воронежская область</option>
+                <option value="г. Москва">г. Москва</option>
+                <option value="г. Санкт-Петербург">г. Санкт-Петербург</option>
+                <option value="Еврейская автономная область">Еврейская автономная область</option>
+                <option value="Забайкальский край">Забайкальский край</option>
+                <option value="Ивановская область">Ивановская область</option>
+                <option value="Иркутская область">Иркутская область</option>
+                <option value="Кабардино-Балкарская Республика">Кабардино-Балкарская Республика</option>
+                <option value="Калининградская область">Калининградская область</option>
+                <option value="Калужская область">Калужская область</option>
+                <option value="Камчатский край">Камчатский край</option>
+                <option value="Карачаево-Черкесская Республика">Карачаево-Черкесская Республика</option>
+                <option value="Кемеровская область">Кемеровская область</option>
+                <option value="Кировская область">Кировская область</option>
+                <option value="Костромская область">Костромская область</option>
+                <option value="Краснодарский край">Краснодарский край</option>
+                <option value="Красноярский край">Красноярский край</option>
+                <option value="Курганская область">Курганская область</option>
+                <option value="Курская область">Курская область</option>
+                <option value="Ленинградская область">Ленинградская область</option>
+                <option value="Липецкая область">Липецкая область</option>
+                <option value="Магаданская область">Магаданская область</option>
+                <option value="Московская область">Московская область</option>
+                <option value="Мурманская область">Мурманская область</option>
+                <option value="Нижегородская область">Нижегородская область</option>
+                <option value="Новгородская область">Новгородская область</option>
+                <option value="Новосибирская область">Новосибирская область</option>
+                <option value="Омская область">Омская область</option>
+                <option value="Оренбургская область">Оренбургская область</option>
+                <option value="Орловская область">Орловская область</option>
+                <option value="Пензенская область">Пензенская область</option>
+                <option value="Пермский край">Пермский край</option>
+                <option value="Приморский край">Приморский край</option>
+                <option value="Псковская область">Псковская область</option>
+                <option value="Республика Адыгея">Республика Адыгея</option>
+                <option value="Республика Алтай">Республика Алтай</option>
+                <option value="Республика Башкортостан">Республика Башкортостан</option>
+                <option value="Республика Бурятия">Республика Бурятия</option>
+                <option value="Республика Дагестан">Республика Дагестан</option>
+                <option value="Республика Ингушетия">Республика Ингушетия</option>
+                <option value="Республика Калмыкия">Республика Калмыкия</option>
+                <option value="Республика Карелия">Республика Карелия</option>
+                <option value="Республика Коми">Республика Коми</option>
+                <option value="Республика Крым">Республика Крым</option>
+                <option value="Республика Марий Эл">Республика Марий Эл</option>
+                <option value="Республика Мордовия">Республика Мордовия</option>
+                <option value="Республика Саха (Якутия)">Республика Саха (Якутия)</option>
+                <option value="Республика Северная Осетия — Алания">Республика Северная Осетия — Алания</option>
+                <option value="Республика Татарстан">Республика Татарстан</option>
+                <option value="Республика Тыва">Республика Тыва</option>
+                <option value="Республика Хакасия">Республика Хакасия</option>
+                <option value="Ростовская область">Ростовская область</option>
+                <option value="Рязанская область">Рязанская область</option>
+                <option value="Самарская область">Самарская область</option>
+                <option value="Санкт-Петербург">Санкт-Петербург</option>
+                <option value="Саратовская область">Саратовская область</option>
+                <option value="Сахалинская область">Сахалинская область</option>
+                <option value="Свердловская область">Свердловская область</option>
+                <option value="Севастополь">Севастополь</option>
+                <option value="Смоленская область">Смоленская область</option>
+                <option value="Ставропольский край">Ставропольский край</option>
+                <option value="Тамбовская область">Тамбовская область</option>
+                <option value="Тверская область">Тверская область</option>
+                <option value="Томская область">Томская область</option>
+                <option value="Тульская область">Тульская область</option>
+                <option value="Тюменская область">Тюменская область</option>
+                <option value="Удмуртская Республика">Удмуртская Республика</option>
+                <option value="Ульяновская область">Ульяновская область</option>
+                <option value="Хабаровский край">Хабаровский край</option>
+                <option value="Ханты-Мансийский АО">Ханты-Мансийский АО</option>
+                <option value="Челябинская область">Челябинская область</option>
+                <option value="Чеченская Республика">Чеченская Республика</option>
+                <option value="Чувашская Республика">Чувашская Республика</option>
+                <option value="Чукотский АО">Чукотский АО</option>
+                <option value="Ямало-Ненецкий АО">Ямало-Ненецкий АО</option>
+                <option value="Ярославская область">Ярославская область</option>
+            </select>
+        </div>
+        <div>
+            <label for="district">Название района субъекта РФ <span class="required">*</span></label>
+            <input type="text" id="district" name="location[district]" required />
+        </div>
+        <div>
+            <label for="locality-name">Населённый пункт <span class="required">*</span></label>
+            <input type="text" id="locality-name" name="location[localityName]" required />
+        </div>
+        <div>
+            <label for="sub-locality-name">Район в населенном пункте</label>
+            <input type="text" id="sub-locality-name" name="location[subLocalityName]"/>
+        </div>
+        <div>
+            <label for="address">Адрес (улица, дом) <span class="required">*</span></label>
+            <input type="text" id="address" name="location[address]" required />
+        </div>
+        <div class="not-lot not-garage">
+            <label for="apartment">Номер квартиры <span class="required">*</span></label>
+            <input type="text" id="apartment" name="location[apartment]" required />
+        </div>
+        <div>
+            <label for="direction">Шоссе</label>
+            <input type="number" step="any" id="direction" name="location[direction]" />
+        </div>
+        <div>
+            <label for="distance">Расстояние по шоссе до МКАД</label>
+            <input type="number" step="any" id="distance" name="location[distance]" />
+        </div>
+        <div>
+            <label for="latitude">Широта</label>
+            <input type="number" step="any" id="latitude" name="location[latitude]" />
+        </div>
+        <div>
+            <label for="longitude">Долгота</label>
+            <input type="number" step="any" id="longitude" name="location[longitude]" />
+        </div>
+        <div>
+            <label for="railway-station">Ближайшая железнодорожная станция</label>
+            <input type="number" step="any" id="railway-station" name="location[railway-station]" />
+        </div>
+        <div>
+            <label for="metro-name">Название ближайшей станции метро</label>
+            <input type="text" step="any" id="metro-name" name="location[metro][name]" />
+        </div>
+        <div>
+            <label for="metro-time-on-transport">Время до ближайшей станции метро в минутах на транспорте</label>
+            <input type="number" step="any" id="metro-time-on-transport" name="location[metro][time-on-transport]" />
+        </div>
+        <div>
+            <label for="metro-time-on-foot">Время до ближайшей станции метро в минутах пешком</label>
+            <input type="number" step="any" id="metro-time-on-foot" name="location[metro][time-on-foot]" />
+        </div>
+        <div>
+            <label for="yandex-village-id">Идентификатор коттеджного поселка в базе данных Яндекса</label>
+            <input type="number" step="any" id="yandex-village-id" name="location[yandex-village-id]" />
+        </div>
+    </div>
+
+    <div id="agent-section">
+        <h2>Контактное лицо (агент)</h2>
+        <div>
+            <label for="agent-name">Имя агента <span class="required">*</span></label>
+            <input type="text" id="agent-name" name="agent[name]" required />
+        </div>
+        <div>
+            <label for="agent-phone">Телефон агента <span class="required">*</span></label>
+            <input class="phone" type="text" id="agent-phone" name="agent[phone]" required />
+        </div>
+        <div>
+            <label for="agent-whatsapp-phone">Номер телефона для подключения функционала чатов</label>
+            <input type="text" id="agent-whatsapp-phone" name="agent[whatsapp-phone]"/>
+        </div>
+        <div>
+            <label for="agent-category">Категория агента</label>
+            <select id="agent-category" name="agent[category]">
+                <option value="агентство">Агентство</option>
+                <option value="застройщик">Застройщик</option>
+            </select>
+        </div>
+        <div>
+            <label for="agent-organization">Организация</label>
+            <input type="text" id="agent-organization" name="agent[organization]" />
+        </div>
+        <div>
+            <label for="agent-url">Сайт агентства или застройщика</label>
+            <input class="url" type="text" id="agent-url" name="agent[url]" />
+        </div>
+        <div>
+            <label for="agent-email">Электронный адрес продавца</label>
+            <input class="email" type="text" id="agent-email" name="agent[email]" />
+        </div>
+        <div>
+            <label for="agent-photo">Ссылка на фотографию агента или логотип компании</label>
+            <input class="url" type="text" id="agent-photo" name="agent[photo]" />
+        </div>
+    </div>
+        
+    <div id="deal-terms-section">
+        <h2>Информация об условиях сделки</h2>
+        <div>
+            <label for="price-value">Сумма в рублях<span class="required">*</span></label>
+            <input type="number" id="price-value" name="price[value]" required />
+        </div>
+        <div style="display: none;">
+            <!-- <label for="price-currency">Валюта <span class="required">*</span></label> -->
+            <label for="price-currency">Валюта</label>
+            <select id="price-currency" name="price[currency]">
+                <option value="RUB">RUB</option>
+                <option value="EUR">EUR</option>
+                <option value="USD">USD</option>
+            </select>
+        </div>
+        <div class="rent">
+            <label for="price-period">Период для расчета стоимости аренды <span class="required">*</span></label>
+            <select id="price-period" name="price[period]">
+                <option value="день">день</option>
+                <option value="месяц">месяц</option>
+            </select>
+        </div>
+        <div>
+            <label for="price-unit">Единица измерения площади помещения или участка. Указывать, если цена указана за единицу измерения площади</label>
+            <select id="price-unit" name="price-unit">
+                <option value="кв. м">кв. м</option>
+                <option value="сотка">сотка</option>
+                <option value="гектар">гектар</option>
+            </select>
+        </div>
+        <div>
+            <label for="rent-pledge">Залог</label>
+            <select id="rent-pledge" name="rent-pledge">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div>
+            <label for="rent-deposit">Сумма залога в рублях</span></label>
+            <input type="text" id="rent-deposit" name="rent-deposit" required />
+        </div>
+        <div>
+            <label for="deal-status">Тип сделки <span class="required">*</span></label>
+            <select id="deal-status" name="deal-status">
+                <option value="прямая продажа">прямая продажа</option>
+                <option value="первичная продажа вторички">первичная продажа вторички</option>
+                <option value="встречная продажа">встречная продажа</option>
+            </select>
+        </div>
+        <div>
+            <label for="haggle">Торг</label>
+            <select id="haggle" name="haggle">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div>
+            <label for="mortgage">Ипотека</label>
+            <select id="mortgage" name="mortgage">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div>
+            <label for="prepayment">Предоплата. Укажите число в процентах, но без знака «%».</label>
+            <input type="number" id="prepayment" name="prepayment"/>
+        </div>
+        <div>
+            <label for="agent-fee">Комиссия агента. Укажите число в процентах, но без знака «%».</label>
+            <input type="text" id="agent-fee" name="agent-fee"/>
+        </div>
+        <div>
+            <label for="not-for-agents">Пометка «Просьба агентам не звонить»</label>
+            <select id="not-for-agents" name="not-for-agents">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div>
+            <label for="utilities-included">Коммунальные услуги включены в стоимость в договоре аренды</label>
+            <select id="utilities-included" name="utilities-included">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div>
+            <label for="utilities-fee">Оплата коммунальных услуг по счетчикам</label>
+            <select id="utilities-fee" name="utilities-fee">
+                <option value="meter">meter</option>
+            </select>
+        </div>
+    </div>
+
+    <div id="object-info-section">
+        <h2>Информация об объекте</h2>
+        <div class="not-lot">
+            <label for="area-value">Общая площадь в метрах<span class="required">*</span></label>
+            <input type="number" id="area-value" name="area[value]" required />
+        </div>
+        <div class="area-unit not-lot">
+            <label for="area-unit">Единица измерения общей площади <span class="required">*</span></label>
+            <select id="area-unit" name="area-unit[unit]" required>
+                <option value="кв. м">кв. м</option>
+                <option value="сотка">сотка</option>
+                <option value="гектар">гектар</option>
+            </select>
+        </div>
+        <div class="not-lot not-garage">
+            <label for="living-space-value">Жилая площадь в метрах <span class="required">*</span></label>
+            <input type="number" id="living-space-value" name="living-space[value]" required/>
+        </div>
+        <div class="area-unit not-lot not-garage">
+            <label for="living-space-unit">Единица измерения жилой площади</label>
+            <select id="living-space-unit" name="living-space[unit]">
+                <option value="кв. м">кв. м</option>
+                <option value="сотка">сотка</option>
+                <option value="гектар">гектар</option>
+            </select>
+        </div>
+        <div class="room">
+            <label for="room-space-value">Площадь комнаты в метрах<span class="required">*</span></label>
+            <input type="number" id="room-space-value" name="room-space[value]" required/>
+        </div>
+        <div class="area-unit room">
+            <label for="room-space-unit">Единица измерения площади комнаты</label>
+            <select id="room-space-unit" name="room-space-unit[unit]">
+                <option value="кв. м">кв. м</option>
+                <option value="сотка">сотка</option>
+                <option value="гектар">гектар</option>
+            </select>
+        </div>
+        <div class="not-lot not-garage">
+            <label for="kitchen-space-value">Площадь кухни в метрах <span class="required">*</span></label>
+            <input type="number" id="kitchen-space-value" name="kitchen-space[value]" required/>
+        </div>
+        <div class="area-unit not-lot not-garage">
+            <label for="kitchen-space-unit">Единица измерения площади кухни</label>
+            <select id="kitchen-space-unit" name="kitchen-space[unit]">
+                <option value="кв. м">кв. м</option>
+            </select>
+        </div>
+        <div class="lot">
+            <label for="lot-area-value">Площадь участка в метрах<span class="required">*</span></label>
+            <input type="number" id="lot-area-value" name="lot-area[value]" required/>
+        </div>
+        <div class="area-unit lot">
+            <label for="lot-area-unit">Единица измерения площади участка</label>
+            <select id="lot-area-unit" name="lot-area[unit]">
+                <option value="кв. м">кв. м</option>
+                <option value="сотка">сотка</option>
+                <option value="гектар">гектар</option>
+            </select>
+        </div>
+        <div class="lot">
+            <label for="lot-type">Тип участка</label>
+            <select id="lot-type" name="lot-type">
+                <option value="ИЖС">ИЖС</option>
+                <option value="садоводство">садоводство</option>
+            </select>
+        </div>
+        <div>
+            <label for="image">Фотография</label>
+            <input class="url" class="url" type="text" id="image" name="image" />
+        </div>
+        <div>
+            <label for="is-image-order-change-allowed">Разрешить умные фотографии</label>
+            <select id="is-image-order-change-allowed" name="is-image-order-change-allowed">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div>
+            <label for="renovation">Ремонт</label>
+            <select id="renovation" name="renovation">
+                <option value="евроремонт">евроремонт</option>
+                <option value="косметический">косметический</option>
+                <option value="дизайнерский">дизайнерский</option>
+                <option value="требует ремонта">требует ремонта</option>
+            </select>
+        </div>
+            <div>
+            <label for="description">Дополнительная информация</label>
+            <input type="text" id="description" name="description" />
+        </div>
+        <div>
+            <label for="disable-flat-plan-guess">Убрать из объявления типовую планировку квартиры</label>
+            <select id="disable-flat-plan-guess" name="disable-flat-plan-guess">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div>
+            <label for="video-review">Видео объекта с YouTube и возможность онлайн-показа</label>
+            <input class="url" type="text" id="video-review" name="video-review" />
+        </div>
+    </div>
+
+    <div id="living-space-description-section"> 
+        <h2>Описание жилого помещения</h2>
+        <div class="not-room">
+            <label for="rooms">Количество комнат <span class="required">*</span></label>
+            <div class="field-with-random">
+                <input type="number" id="rooms" name="rooms" required/>
+                <button type="button" class="random-btn" data-field="rooms">🎲</button>
+            </div>
+        </div>
+        <div>
+            <label for="floor">Этаж <span class="required">*</span></label>
+            <input type="number" id="floor" name="floor" required/>
+        </div>
+        <div>
+            <label for="apartments">Апартаменты</label>
+            <select id="apartments" name="apartments">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div>   
+            <label for="studio">Студия</label>
+            <select id="studio" name="studio">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div>
+            <label for="open-plan">Свободная планировка</label>
+            <select id="open-plan" name="open-plan">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div>
+            <label for="rooms-type">Тип комнат</label>
+            <select id="rooms-type" name="rooms-type">
+                <option value="смежные">смежные</option>
+                <option value="раздельные">раздельные</option>
+            </select>
+        </div>
+        <div>
+            <label for="window-view">Вид из окон</label>
+            <input type="text" id="window-view" name="window-view"/>
+        </div>
+        <div>
+            <label for="balcony">Тип балкона</label>
+            <input type="text" id="balcony" name="balcony"/>
+        </div>
+        <div>
+            <label for="bathroom-unit">Тип санузла</label>
+            <input type="text" id="bathroom-unit" name="bathroom-unit"/>
+        </div>
+        <div>
+            <label for="air-conditioner">Наличие системы кондиционирования</label>
+            <select id="air-conditioner" name="air-conditioner">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div>
+            <label for="phone">Наличие телефона</label>
+            <select id="phone" name="phone">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div>
+            <label for="internet">Наличие интернета</label>
+            <select id="internet" name="internet">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div>
+            <label for="room-furniture">Наличие мебели</label>
+            <select id="room-furniture" name="room-furniture">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div>
+            <label for="kitchen-furniture">Наличие мебели на кухне</label>
+            <select id="kitchen-furniture" name="kitchen-furniture">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div>
+            <label for="television">Наличие телевизора</label>
+            <select id="television" name="television">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div>
+            <label for="washing-machine">Наличие стиральной машины</label>
+            <select id="washing-machine" name="washing-machine">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div>
+            <label for="dishwasher">Наличие посудомоечной машины</label>
+            <select id="dishwasher" name="dishwasher">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div>
+            <label for="refrigerator">Наличие холодильника</label>
+            <select id="refrigerator" name="refrigerator">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div>
+            <label for="built-in-tech">Встроенная техника</label>
+            <select id="built-in-tech" name="built-in-tech">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div>
+            <label for="floor-covering">Покрытие пола</label>
+            <select id="floor-covering" name="floor-covering">
+                <option value="ковролин">ковролин</option>
+                <option value="ламинат">ламинат</option>
+                <option value="линолеум">линолеум</option>
+                <option value="паркет">паркет</option>
+            </select>
+        </div>
+        <div>
+            <label for="with-children">Проживание с детьми</label>
+            <select id="with-children" name="with-children">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div>
+            <label for="with-pets">Проживание с животными</label>
+            <select id="with-pets" name="with-pets">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+    </div>
+
+    <div id="building-description-section"> 
+        <h2>Описание здания</h2>
+        <div class="garage">
+            <label for="ownership-type">Статус собственности</label>
+            <select id="ownership-type" name="ownership-type">
+                <option value="собственность">собственность</option>
+                <option value="кооператив">кооператив</option>
+                <option value="по доверенности">по доверенности</option>
+            </select>
+        </div>
+        <div class="garage">
+            <label for="garage-name">Название гаражно-строительного кооператива</label>
+            <input type="text" id="garage-name" name="garage-name" />
+        </div>
+        <div class="garage">
+            <label for="parking-type">Тип парковки</label>
+            <select id="parking-type" name="parking-type">
+                <option value="подземная">подземная</option>
+                <option value="наземная">наземная</option>
+                <option value="многоуровневая">многоуровневая</option>
+            </select>
+        </div>
+        <div>
+            <label for="floors-total">Общее количество этажей в доме</label>
+            <input type="number" id="floors-total" name="floors-total"/>
+        </div>
+        <div class="not-garage">
+            <label for="building-name">Название жилого комплекса</label>
+            <input type="text" id="building-name" name="building-name"/>
+        </div>
+         <div>
+            <label for="yandex-building-id">Идентификатор жилого комплекса в базе Яндекса <span class="required">*</span></label>
+            <input type="number" id="yandex-building-id" name="yandex-building-id" required/>
+        </div>
+         <div>
+            <label for="yandex-house-id">Идентификатор корпуса жилого комплекса в базе Яндекса <span class="required">*</span></label>
+            <input type="number" id="yandex-house-id" name="yandex-house-id" required/>
+        </div>       
+        <div>
+            <label for="building-type">Тип дома </label>
+            <select id="building-type" name="building-type">
+                <option value="блочный">блочный</option>
+                <option value="деревянный">деревянный</option>
+                <option value="кирпичный">кирпичный</option>
+                <option value="кирпично-монолитный">кирпично-монолитный</option>
+                <option value="монолит">монолит</option>
+                <option value="панельный">панельный</option>
+            </select>
+        </div>
+         <div>
+            <label for="built-year">Год сдачи (год постройки)</label>
+            <input type="number" id="built-year" name="built-year"/>
+        </div> 
+         <div class="not-garage">
+            <label for="building-section">Корпус дома</label>
+            <input type="text" id="building-section" name="building-section"/>
+        </div> 
+         <div>
+            <label for="ceiling-height">Высота потолков в метрах</label>
+            <input type="number" id="ceiling-height" name="ceiling-height"/>
+        </div> 
+        <div>
+            <label for="guarded-building">Закрытая территория</label>
+            <select id="guarded-building" name="guarded-building">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div class="not-garage">
+            <label for="pmg">Возможность ПМЖ</label>
+            <select id="pmg" name="pmg">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div>
+            <label for="access-control-system">Наличие пропускной системы</label>
+            <select id="access-control-system" name="access-control-system">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div class="not-garage">
+            <label for="lift">Лифт</label>
+            <select id="lift" name="lift">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+         <div>
+            <label for="rubbish-chute">Мусоропровод</label>
+                <select id="rubbish-chute" name="rubbish-chute">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div> 
+        <div>
+            <label for="electricity-supply">Электричество</label>
+            <select id="electricity-supply" name="electricity-supply">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div>
+            <label for="water-supply">Водопровод</label>
+            <select id="water-supply" name="water-supply">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div>
+            <label for="gas-supply">Газ</label>
+            <select id="gas-supply" name="gas-supply">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div>
+            <label for="sewerage-supply">Канализация</label>
+            <select id="sewerage-supply" name="sewerage-supply">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>        
+         <div>
+            <label for="heating-supply">Отопление</label>
+            <select id="heating-supply" name="heating-supply">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div> 
+        <div class="not-garage">
+            <label for="toilet">Туалет</label>
+            <select id="toilet" name="toilet">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div class="not-garage">
+            <label for="shower">Душ</label>
+            <select id="shower" name="shower">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div class="not-garage">
+            <label for="pool">Бассейн</label>
+            <select id="pool" name="pool">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div class="not-garage">
+            <label for="billiard">Бильярд</label>
+            <select id="billiard" name="billiard">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+         <div class="not-garage">
+            <label for="sauna">Сауна</label>
+            <select id="sauna" name="sauna">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div> 
+        <div class="not-garage">
+            <label for="parking">Наличие охраняемой парковки</label>
+            <select id="parking" name="parking">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div class="not-garage">
+            <label for="parking-places">Количество предоставляемых парковочных мест</label>
+            <input type="number" id="parking-places" name="parking-places"/>
+        </div>
+        <div class="not-garage">
+            <label for="parking-place-price">Стоимость парковочного места в руб.</label>
+            <input type="number" id="parking-place-price" name="parking-place-price"/>
+        </div>
+        <div class="not-garage">
+            <label for="parking-guest">Наличие гостевых парковочных мест</label>
+            <select id="parking-guest" name="parking-guest">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>        
+         <div class="not-garage">
+            <label for="parking-guest-places">Количество гостевых парковочных мест</label>
+            <input type="number" id="parking-guest-places" name="parking-guest-places"/>
+        </div> 
+        <div>
+            <label for="alarm">Наличие сигнализации</label>
+            <select id="alarm" name="alarm">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div class="garage">
+            <label for="fire-alarm">Наличие пожарной сигнализации</label>
+            <select id="fire-alarm" name="fire-alarm">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div class="not-garage">
+            <label for="flat-alarm">Наличие сигнализации в квартире</label>
+            <select id="flat-alarm" name="flat-alarm">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>  
+        <div>
+            <label for="security">Наличие охраны</label>
+            <select id="security" name="security">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div class="not-garage">
+            <label for="is-elite">Элитная недвижимость</label>
+            <select id="is-elite" name="is-elite">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div class="garage">
+            <label for="automatic-gates">Наличие автоматических ворот</label>
+            <select id="automatic-gates" name="automatic-gates">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>        
+        <div class="garage">
+            <label for="cctv">Наличие видеонаблюдения</label>
+            <select id="cctv" name="cctv">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div class="garage">
+            <label for="inspection-pit">Наличие смотровой ямы</label>
+            <select id="inspection-pit" name="inspection-pit">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div class="garage">
+            <label for="cellar">Наличие подвала или погреба</label>
+            <select id="cellar" name="cellar">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div class="garage">
+            <label for="car-wash">Наличие автомойки</label>
+            <select id="car-wash" name="car-wash">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>  
+        <div class="garage">
+            <label for="auto-repair">Наличие автосервиса</label>
+            <select id="auto-repair" name="auto-repair">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+        <div class="garage">
+            <label for="new-parking">Признак гаража в новостройке</label>
+            <select id="new-parking" name="new-parking">
+                <option value="да">да</option>
+                <option value="нет">нет</option>
+            </select>
+        </div>
+    </div>
+    <div style="display: none;">
+        <button type="submit">Отправить объявление</button>
+    </div>
+</form>
+
+<script src="scripts/vars.js"></script>
+<script src="scripts/utils.js"></script>
+<script src="scripts/methods.js"></script>
+<script src="scripts/handlers.js"></script>
+<script src="scripts/main.js"></script>
+</body>
+</html>
